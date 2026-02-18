@@ -12,8 +12,8 @@ function RootComponent() {
     navigate({ to: "/login" });
   }, [navigate]);
   return (
-    <>
+    <div className="auth-layout">
       <Outlet />
-    </>
+    </div>
   );
 }
