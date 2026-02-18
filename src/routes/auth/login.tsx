@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import EyeIcon from "../../assets/EyeIcon";
-import LockMark from "../../assets/LockMark";
-import LeftPanel from "../../components/auth/LeftPanel";
+import EyeIcon from "@/assets/EyeIcon";
+import LockMark from "@/assets/LockMark";
+import LeftPanel from "@/components/auth/LeftPanel";
 
 export const Route = createFileRoute("/auth/login")({
   component: LoginPage,

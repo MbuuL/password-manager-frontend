@@ -1,4 +1,4 @@
-import LockMark from "../../assets/LockMark";
+import LockMark from "@/assets/LockMark";
 
 export default function LeftPanel() {
   return (
