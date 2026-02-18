@@ -9,11 +9,11 @@ function RootComponent() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    navigate({ to: "/login" });
+    navigate({ to: "/auth/login" });
   }, [navigate]);
   return (
-    <div className="auth-layout">
+    <>
       <Outlet />
-    </div>
+    </>
   );
 }

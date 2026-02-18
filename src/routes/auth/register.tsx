@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import EyeIcon from "../assets/EyeIcon";
-import LockMark from "../assets/LockMark";
-import LeftPanel from "../components/auth/LeftPanel";
+import EyeIcon from "../../assets/EyeIcon";
+import LockMark from "../../assets/LockMark";
+import LeftPanel from "../../components/auth/LeftPanel";
 
-export const Route = createFileRoute("/register")({
+export const Route = createFileRoute("/auth/register")({
   component: RegisterPage,
 });
 
@@ -118,7 +118,7 @@ function RegisterPage() {
           </form>
 
           <p className="form-footer">
-            Already have a vault? <Link to="/login">Sign in</Link>
+            Already have a vault? <Link to="/auth/login">Sign in</Link>
           </p>
         </div>
       </main>

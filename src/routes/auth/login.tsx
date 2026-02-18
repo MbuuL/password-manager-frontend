@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import EyeIcon from "../assets/EyeIcon";
-import LockMark from "../assets/LockMark";
-import LeftPanel from "../components/auth/LeftPanel";
+import EyeIcon from "../../assets/EyeIcon";
+import LockMark from "../../assets/LockMark";
+import LeftPanel from "../../components/auth/LeftPanel";
 
-export const Route = createFileRoute("/login")({
+export const Route = createFileRoute("/auth/login")({
   component: LoginPage,
 });
 
@@ -102,7 +102,7 @@ function LoginPage() {
           </form>
 
           <p className="form-footer">
-            No account? <Link to="/register">Create one</Link>
+            No account? <Link to="/auth/register">Create one</Link>
           </p>
         </div>
       </main>
