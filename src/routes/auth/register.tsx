@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import EyeIcon from "@/assets/EyeIcon";
 import LockMark from "@/assets/LockMark";
 import LeftPanel from "@/components/auth/LeftPanel";
+import { useRegister } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/auth/register")({
   component: RegisterPage,
@@ -15,10 +16,24 @@ function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
+  const { register, registerStatus, registerError } = useRegister();
+
   function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
-    // TODO: wire to POST /api/v1/auth/register
+    if (password !== confirmPassword) {
+      alert("Passwords do not match");
+      return;
+    }
+    register({ username, password, confirmPassword });
   }
+
+  useEffect(() => {
+    if (registerStatus === "success") {
+      alert("Registration successful! You can now log in.");
+    } else if (registerStatus === "error") {
+      alert(`Registration failed: ${registerError?.message}`);
+    }
+  }, [registerStatus, registerError]);
 
   return (
     <>

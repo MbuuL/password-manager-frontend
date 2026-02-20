@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import EyeIcon from "@/assets/EyeIcon";
 import LockMark from "@/assets/LockMark";
 import LeftPanel from "@/components/auth/LeftPanel";
+import { useLogin } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/auth/login")({
   component: LoginPage,
@@ -13,11 +14,22 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const { login, loginData, loginStatus, loginError } = useLogin();
 
   function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
-    // TODO: wire to POST /api/v1/auth/login
+    login({ username, password, rememberMe });
   }
+
+  useEffect(() => {
+    if (loginStatus === "success") {
+      localStorage.setItem("token", loginData.token);
+      alert("Login successful!");
+    }
+    if (loginStatus === "error") {
+      alert(`Login failed: ${loginError?.message}`);
+    }
+  }, [loginStatus, loginError]);
 
   return (
     <>
