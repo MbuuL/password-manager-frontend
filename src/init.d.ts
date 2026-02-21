@@ -13,6 +13,8 @@ interface VaultEntry {
   id: string;
   title: string;
   username: string;
+  password: string;
+  url: string;
   category: VaultCategory;
   strength: "strong" | "medium" | "weak";
   lastModified: string;
