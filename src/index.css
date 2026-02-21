@@ -1113,3 +1113,490 @@ body {
   font-weight: 300;
   color: var(--text-muted);
 }
+
+/* ─── Nav label (hidden on compact sidebar) ───────────────────────────────── */
+
+.vault-nav-label {
+  flex: 1;
+  text-align: left;
+}
+
+/* ─── Add button label ────────────────────────────────────────────────────── */
+
+.vault-add-btn-label {
+  display: inline;
+}
+
+/* ─── Master Password Modal ───────────────────────────────────────────────── */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 400px;
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  box-shadow: var(--shadow-md);
+  animation: formFadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.modal-lock-icon {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 1.25rem;
+}
+
+.modal-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.modal-subtitle {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.6rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+  margin: 0 0 1.75rem;
+  letter-spacing: 0.03em;
+}
+
+.modal-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.modal-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.modal-input {
+  background: var(--input-bg);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s ease;
+  width: 100%;
+}
+
+.modal-input:focus {
+  border-bottom-color: var(--border-focus);
+}
+
+.modal-error {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.6rem;
+  color: var(--strength-weak);
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.modal-submit-btn {
+  margin-top: 0.25rem;
+  padding: 0.7rem 1rem;
+  background: var(--accent-2);
+  color: #0b0c10;
+  border: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.modal-submit-btn:hover:not(:disabled) {
+  background-color: #b5924c;
+  transform: translateY(-1px);
+}
+
+.modal-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ─── Add Entry Modal ─────────────────────────────────────────────────────── */
+
+.add-entry-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  backdrop-filter: blur(3px);
+}
+
+.add-entry-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+  animation: formFadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.add-entry-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.75rem;
+}
+
+.add-entry-title {
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.add-entry-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  transition: color 0.15s ease;
+  line-height: 1;
+}
+
+.add-entry-close:hover {
+  color: var(--text-primary);
+}
+
+.add-entry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.add-entry-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.add-entry-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.add-entry-optional {
+  opacity: 0.6;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.add-entry-input {
+  background: var(--input-bg);
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s ease;
+  width: 100%;
+}
+
+.add-entry-input:focus {
+  border-bottom-color: var(--border-focus);
+}
+
+.add-entry-select {
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237a8090' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.25rem center;
+  padding-right: 1.5rem;
+}
+
+.add-entry-select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.add-entry-password-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.add-entry-password-wrapper .add-entry-input {
+  padding-right: 2rem;
+}
+
+.add-entry-eye-btn {
+  position: absolute;
+  right: 0;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s ease;
+}
+
+.add-entry-eye-btn:hover {
+  color: var(--text-primary);
+}
+
+/* ─── Strength bar ────────────────────────────────────────────────────────── */
+
+.strength-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.strength-bar {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+}
+
+.strength-bar-segment {
+  height: 3px;
+  flex: 1;
+  background: var(--border);
+  border-radius: 2px;
+  transition: background-color 0.2s ease;
+}
+
+.strength-bar-segment--strong {
+  background: var(--strength-strong);
+}
+
+.strength-bar-segment--medium {
+  background: var(--strength-medium);
+}
+
+.strength-bar-segment--weak {
+  background: var(--strength-weak);
+}
+
+.strength-label {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.strength-label--strong { color: var(--strength-strong); }
+.strength-label--medium { color: var(--strength-medium); }
+.strength-label--weak   { color: var(--strength-weak); }
+
+/* ─── Add entry action row ────────────────────────────────────────────────── */
+
+.add-entry-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.add-entry-cancel-btn {
+  padding: 0.6rem 1.1rem;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.add-entry-cancel-btn:hover:not(:disabled) {
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+.add-entry-submit-btn {
+  padding: 0.6rem 1.25rem;
+  background: var(--accent-2);
+  color: #0b0c10;
+  border: none;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.add-entry-submit-btn:hover:not(:disabled) {
+  background-color: #b5924c;
+  transform: translateY(-1px);
+}
+
+.add-entry-submit-btn:disabled,
+.add-entry-cancel-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Responsive ──────────────────────────────────────────────────────────── */
+
+/* Tablet: 640px – 1023px */
+@media (max-width: 1023px) {
+  .vault-sidebar {
+    width: 60px;
+    min-width: 60px;
+    padding: 0;
+  }
+
+  .vault-sidebar-brand {
+    justify-content: center;
+    padding: 1.25rem 0;
+  }
+
+  .vault-sidebar-wordmark {
+    display: none;
+  }
+
+  .vault-nav-item {
+    justify-content: center;
+    padding: 0.7rem 0;
+  }
+
+  .vault-nav-label,
+  .vault-nav-count {
+    display: none;
+  }
+
+  .vault-nav-icon {
+    opacity: 0.7;
+  }
+
+  .vault-sidebar-footer {
+    justify-content: center;
+    padding: 0.75rem 0;
+  }
+
+  .vault-user-info {
+    display: none;
+  }
+
+  .vault-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* Mobile: < 640px */
+@media (max-width: 639px) {
+  .vault-layout {
+    flex-direction: column;
+  }
+
+  .vault-sidebar {
+    display: none;
+  }
+
+  .vault-topbar {
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .vault-add-btn-label {
+    display: none;
+  }
+
+  .vault-add-btn {
+    padding: 0.55rem 0.75rem;
+  }
+
+  .vault-content {
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .vault-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vault-stats-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .vault-category-tabs {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .modal-card {
+    max-width: 100%;
+    min-height: 100dvh;
+    justify-content: center;
+    border-radius: 0;
+    border: none;
+  }
+
+  .add-entry-card {
+    max-width: 100%;
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    border: none;
+  }
+}
