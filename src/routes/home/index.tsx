@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState, type ReactElement } from "react";
+import { useState, useMemo, type ReactElement } from "react";
 import LockMark from "@/assets/LockMark";
 import SearchIcon from "@/assets/SearchIcon";
 import GridIcon from "@/assets/GridIcon";
@@ -11,135 +11,21 @@ import StarIcon from "@/assets/StarIcon";
 import ClipboardIcon from "@/assets/ClipboardIcon";
 import KeyIcon from "@/assets/KeyIcon";
 import ExternalLinkIcon from "@/assets/ExternalLinkIcon";
+import PlusIcon from "@/assets/PlusIcon";
+import MasterPasswordModal from "@/components/vault/MasterPasswordModal";
+import AddEntryModal from "@/components/vault/AddEntryModal";
+import {
+  useMasterPassword,
+  getSessionKey,
+} from "@/hooks/useMasterPassword";
+import { useVault } from "@/hooks/useVault";
+import { useMe } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/home/")({
   component: VaultDashboard,
 });
 
-// ─── Mock Data ────────────────────────────────────────────────────────────────
-
-const MOCK_VAULT: VaultEntry[] = [
-  {
-    id: "1",
-    title: "GitHub",
-    username: "dev@arcanum.io",
-    category: "work",
-    strength: "strong",
-    lastModified: "2d ago",
-    initials: "GH",
-    color: "#24292e",
-  },
-  {
-    id: "2",
-    title: "Linear",
-    username: "dev@arcanum.io",
-    category: "work",
-    strength: "strong",
-    lastModified: "5d ago",
-    initials: "LN",
-    color: "#5e6ad2",
-  },
-  {
-    id: "3",
-    title: "Figma",
-    username: "design@arcanum.io",
-    category: "work",
-    strength: "medium",
-    lastModified: "1w ago",
-    initials: "FG",
-    color: "#f24e1e",
-  },
-  {
-    id: "4",
-    title: "Twitter / X",
-    username: "@arcanum_vault",
-    category: "social",
-    strength: "strong",
-    lastModified: "3d ago",
-    initials: "X",
-    color: "#101010",
-  },
-  {
-    id: "5",
-    title: "Reddit",
-    username: "u/arcanum_user",
-    category: "social",
-    strength: "medium",
-    lastModified: "1w ago",
-    initials: "RD",
-    color: "#ff4500",
-  },
-  {
-    id: "6",
-    title: "Discord",
-    username: "arcanum#0001",
-    category: "social",
-    strength: "strong",
-    lastModified: "6h ago",
-    initials: "DC",
-    color: "#5865f2",
-  },
-  {
-    id: "7",
-    title: "Chase Bank",
-    username: "j.doe@email.com",
-    category: "banking",
-    strength: "strong",
-    lastModified: "2w ago",
-    initials: "CB",
-    color: "#117ab8",
-  },
-  {
-    id: "8",
-    title: "Coinbase",
-    username: "j.doe@email.com",
-    category: "banking",
-    strength: "medium",
-    lastModified: "3w ago",
-    initials: "CO",
-    color: "#0052ff",
-  },
-  {
-    id: "9",
-    title: "Amazon",
-    username: "j.doe@amazon.com",
-    category: "shopping",
-    strength: "weak",
-    lastModified: "1m ago",
-    initials: "AZ",
-    color: "#ff9900",
-  },
-  {
-    id: "10",
-    title: "Steam",
-    username: "steamuser123",
-    category: "personal",
-    strength: "strong",
-    lastModified: "4d ago",
-    initials: "ST",
-    color: "#1b2838",
-  },
-  {
-    id: "11",
-    title: "Notion",
-    username: "j.doe@email.com",
-    category: "work",
-    strength: "strong",
-    lastModified: "1d ago",
-    initials: "NT",
-    color: "#f5f5f5",
-  },
-  {
-    id: "12",
-    title: "1Password",
-    username: "j.doe@email.com",
-    category: "personal",
-    strength: "strong",
-    lastModified: "1m ago",
-    initials: "1P",
-    color: "#1a8cff",
-  },
-];
+// ─── Category config ──────────────────────────────────────────────────────────
 
 const CATEGORIES: { key: VaultCategory; label: string }[] = [
   { key: "all", label: "All Items" },
@@ -169,6 +55,12 @@ function VaultCard({ entry }: { entry: VaultEntry }) {
     weak: "var(--strength-weak)",
   }[entry.strength];
 
+  const copyUsername = () => navigator.clipboard.writeText(entry.username);
+  const copyPassword = () => navigator.clipboard.writeText(entry.password);
+  const openUrl = () => {
+    if (entry.url) window.open(entry.url, "_blank", "noopener,noreferrer");
+  };
+
   return (
     <div className="vault-card">
       <div className="vault-card-header">
@@ -197,17 +89,31 @@ function VaultCard({ entry }: { entry: VaultEntry }) {
       <div className="vault-card-footer">
         <span className="vault-card-modified">{entry.lastModified}</span>
         <div className="vault-card-actions">
-          <button className="vault-card-action-btn" title="Copy username">
+          <button
+            className="vault-card-action-btn"
+            title="Copy username"
+            onClick={copyUsername}
+          >
             <ClipboardIcon />
             User
           </button>
           <span className="vault-card-action-sep">·</span>
-          <button className="vault-card-action-btn" title="Copy password">
+          <button
+            className="vault-card-action-btn"
+            title="Copy password"
+            onClick={copyPassword}
+          >
             <KeyIcon />
             Pass
           </button>
           <span className="vault-card-action-sep">·</span>
-          <button className="vault-card-action-btn" title="Open URL">
+          <button
+            className="vault-card-action-btn"
+            title="Open URL"
+            onClick={openUrl}
+            disabled={!entry.url}
+            style={{ opacity: entry.url ? 1 : 0.4 }}
+          >
             <ExternalLinkIcon />
           </button>
         </div>
@@ -230,14 +136,20 @@ const CATEGORY_ICONS: Record<VaultCategory, () => ReactElement> = {
 function VaultSidebar({
   activeCategory,
   onCategoryChange,
+  entries,
+  username,
 }: {
   activeCategory: VaultCategory;
   onCategoryChange: (cat: VaultCategory) => void;
+  entries: VaultEntry[];
+  username: string;
 }) {
   const countFor = (cat: VaultCategory) =>
     cat === "all"
-      ? MOCK_VAULT.length
-      : MOCK_VAULT.filter((e) => e.category === cat).length;
+      ? entries.length
+      : entries.filter((e) => e.category === cat).length;
+
+  const avatarInitial = username ? username[0].toUpperCase() : "?";
 
   return (
     <aside className="vault-sidebar">
@@ -261,7 +173,7 @@ function VaultSidebar({
               <span className="vault-nav-icon">
                 <Icon />
               </span>
-              {label}
+              <span className="vault-nav-label">{label}</span>
               <span className="vault-nav-count">{countFor(key)}</span>
             </button>
           );
@@ -269,9 +181,9 @@ function VaultSidebar({
       </nav>
 
       <div className="vault-sidebar-footer">
-        <div className="vault-user-avatar">JD</div>
+        <div className="vault-user-avatar">{avatarInitial}</div>
         <div className="vault-user-info">
-          <div className="vault-user-name">vault@arcanum.io</div>
+          <div className="vault-user-name">{username || "—"}</div>
           <div className="vault-user-status">Secured</div>
         </div>
       </div>
@@ -284,9 +196,11 @@ function VaultSidebar({
 function VaultTopBar({
   query,
   onQueryChange,
+  onNewEntry,
 }: {
   query: string;
   onQueryChange: (q: string) => void;
+  onNewEntry: () => void;
 }) {
   return (
     <header className="vault-topbar">
@@ -303,21 +217,24 @@ function VaultTopBar({
           autoComplete="off"
         />
       </div>
-      <button className="vault-add-btn">+ New Entry</button>
+      <button className="vault-add-btn" onClick={onNewEntry}>
+        <PlusIcon />
+        <span className="vault-add-btn-label">New Entry</span>
+      </button>
     </header>
   );
 }
 
 // ─── SecurityPanel ────────────────────────────────────────────────────────────
 
-function SecurityPanel() {
-  const weakCount = MOCK_VAULT.filter((e) => e.strength === "weak").length;
+function SecurityPanel({ entries }: { entries: VaultEntry[] }) {
+  const weakCount = entries.filter((e) => e.strength === "weak").length;
 
   return (
     <div className="vault-stats-strip">
       <div className="vault-stat-card">
         <div className="vault-stat-label">Total Entries</div>
-        <div className="vault-stat-value">{MOCK_VAULT.length}</div>
+        <div className="vault-stat-value">{entries.length}</div>
         <div className="vault-stat-meta">across all categories</div>
       </div>
       <div className="vault-stat-card">
@@ -332,11 +249,11 @@ function SecurityPanel() {
         </div>
       </div>
       <div className="vault-stat-card">
-        <div className="vault-stat-label">Last Synced</div>
+        <div className="vault-stat-label">Storage</div>
         <div className="vault-stat-value" style={{ fontSize: "1.4rem" }}>
-          2m
+          Local
         </div>
-        <div className="vault-stat-meta">ago · vault is current</div>
+        <div className="vault-stat-meta">encrypted · on device</div>
       </div>
     </div>
   );
@@ -368,7 +285,23 @@ function CategoryTabs({
 
 // ─── VaultGrid ────────────────────────────────────────────────────────────────
 
-function VaultGrid({ entries }: { entries: VaultEntry[] }) {
+function VaultGrid({
+  entries,
+  isLoading,
+}: {
+  entries: VaultEntry[];
+  isLoading: boolean;
+}) {
+  if (isLoading) {
+    return (
+      <div className="vault-grid">
+        <div className="vault-empty-state">
+          <div className="vault-empty-label">Loading vault…</div>
+        </div>
+      </div>
+    );
+  }
+
   if (entries.length === 0) {
     return (
       <div className="vault-grid">
@@ -397,33 +330,75 @@ function VaultGrid({ entries }: { entries: VaultEntry[] }) {
 function VaultDashboard() {
   const [activeCategory, setActiveCategory] = useState<VaultCategory>("all");
   const [query, setQuery] = useState("");
+  const [showAddEntry, setShowAddEntry] = useState(false);
 
-  const filtered = MOCK_VAULT.filter((e) => {
-    const matchesCategory =
-      activeCategory === "all" || e.category === activeCategory;
-    const q = query.toLowerCase();
-    const matchesQuery =
-      !q ||
-      e.title.toLowerCase().includes(q) ||
-      e.username.toLowerCase().includes(q);
-    return matchesCategory && matchesQuery;
-  });
+  const { isLocked, isInitialSetup, error, isSubmitting, unlock, resetTimer } =
+    useMasterPassword();
+
+  const sessionKey = isLocked ? null : getSessionKey();
+
+  const { entries, isLoading, addEntry, isAddingEntry } = useVault(
+    sessionKey,
+    resetTimer,
+  );
+  const { me } = useMe();
+
+  const filtered = useMemo(
+    () =>
+      entries.filter((e) => {
+        const matchesCategory =
+          activeCategory === "all" || e.category === activeCategory;
+        const q = query.toLowerCase();
+        const matchesQuery =
+          !q ||
+          e.title.toLowerCase().includes(q) ||
+          e.username.toLowerCase().includes(q);
+        return matchesCategory && matchesQuery;
+      }),
+    [entries, activeCategory, query],
+  );
 
   return (
     <div className="vault-layout">
+      {isLocked && (
+        <MasterPasswordModal
+          onUnlock={unlock}
+          isInitialSetup={isInitialSetup}
+          error={error}
+          isSubmitting={isSubmitting}
+        />
+      )}
+
+      {showAddEntry && !isLocked && (
+        <AddEntryModal
+          onClose={() => setShowAddEntry(false)}
+          onSubmit={async (payload) => {
+            await addEntry(payload);
+            setShowAddEntry(false);
+          }}
+          isSubmitting={isAddingEntry}
+        />
+      )}
+
       <VaultSidebar
         activeCategory={activeCategory}
         onCategoryChange={(cat) => {
           setActiveCategory(cat);
           setQuery("");
         }}
+        entries={entries}
+        username={me?.username ?? ""}
       />
       <main className="vault-main">
-        <VaultTopBar query={query} onQueryChange={setQuery} />
+        <VaultTopBar
+          query={query}
+          onQueryChange={setQuery}
+          onNewEntry={() => setShowAddEntry(true)}
+        />
         <div className="vault-content">
-          <SecurityPanel />
+          <SecurityPanel entries={entries} />
           <CategoryTabs active={activeCategory} onSelect={setActiveCategory} />
-          <VaultGrid entries={filtered} />
+          <VaultGrid entries={filtered} isLoading={isLoading} />
         </div>
       </main>
     </div>
