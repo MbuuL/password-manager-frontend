@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import EyeIcon from "@/assets/EyeIcon";
 import LockMark from "@/assets/LockMark";
 import LeftPanel from "@/components/auth/LeftPanel";
@@ -14,22 +14,14 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const { login, loginData, loginStatus, loginError } = useLogin();
+
+  const navigate = useNavigate();
+  const { login } = useLogin({ navigate });
 
   function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
     login({ username, password, rememberMe });
   }
-
-  useEffect(() => {
-    if (loginStatus === "success") {
-      localStorage.setItem("token", loginData.token);
-      alert("Login successful!");
-    }
-    if (loginStatus === "error") {
-      alert(`Login failed: ${loginError?.message}`);
-    }
-  }, [loginStatus, loginError]);
 
   return (
     <>

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import EyeIcon from "@/assets/EyeIcon";
 import LockMark from "@/assets/LockMark";
 import LeftPanel from "@/components/auth/LeftPanel";
@@ -16,7 +16,8 @@ function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const { register, registerStatus, registerError } = useRegister();
+  const navigate = useNavigate();
+  const { register } = useRegister({ navigate });
 
   function handleSubmit(e: { preventDefault(): void }) {
     e.preventDefault();
@@ -26,14 +27,6 @@ function RegisterPage() {
     }
     register({ username, password, confirmPassword });
   }
-
-  useEffect(() => {
-    if (registerStatus === "success") {
-      alert("Registration successful! You can now log in.");
-    } else if (registerStatus === "error") {
-      alert(`Registration failed: ${registerError?.message}`);
-    }
-  }, [registerStatus, registerError]);
 
   return (
     <>

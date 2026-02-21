@@ -1,8 +1,33 @@
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import type { UseNavigateResult } from "@tanstack/react-router";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:3002";
 
-export function useRegister() {
+export function useMe() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["me"],
+    queryFn: async () => {
+      const token = localStorage.getItem("token");
+      const res = await fetch(`${BACKEND_URL}/api/v1/me`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        localStorage.removeItem("token");
+        throw new Error("Unauthorized");
+      }
+      return res.json() as Promise<{ userId: string; username: string }>;
+    },
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
+  return { me: data, isLoadingMe: isLoading };
+}
+
+export function useRegister({
+  navigate,
+}: {
+  navigate: UseNavigateResult<string>;
+}) {
   const {
     mutate: register,
     status: registerStatus,
@@ -24,6 +49,14 @@ export function useRegister() {
       }
       return responseData;
     },
+    onSuccess: () => {
+      navigate({ to: "/auth/login" });
+    },
+    onError: (error) => {
+      alert(
+        `Registration failed: ${error instanceof Error ? error.message : error}`,
+      );
+    },
   });
 
   return {
@@ -33,7 +66,11 @@ export function useRegister() {
   };
 }
 
-export function useLogin() {
+export function useLogin({
+  navigate,
+}: {
+  navigate: UseNavigateResult<string>;
+}) {
   const {
     mutate: login,
     data: loginData,
@@ -57,6 +94,13 @@ export function useLogin() {
         }
         return responseData;
       } catch (error) {}
+    },
+    onSuccess: (data) => {
+      localStorage.setItem("token", data.token);
+      navigate({ to: "/home" });
+    },
+    onError: (error) => {
+      alert(`Login failed: ${error instanceof Error ? error.message : error}`);
     },
   });
 
