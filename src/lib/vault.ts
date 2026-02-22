@@ -3,6 +3,7 @@ import {
   getMeta,
   setMeta,
   getAllEntries,
+  getEntry,
   putEntry,
   deleteEntry,
 } from "./idb";
@@ -43,8 +44,8 @@ function getInitials(title: string): string {
     .join("");
 }
 
-function formatRelativeTime(createdAt: number): string {
-  const diffMs = Date.now() - createdAt;
+function formatRelativeTime(ts: number): string {
+  const diffMs = Date.now() - ts;
   const diffSecs = Math.floor(diffMs / 1000);
   if (diffSecs < 60) return "just now";
   const diffMins = Math.floor(diffSecs / 60);
@@ -59,7 +60,11 @@ function formatRelativeTime(createdAt: number): string {
   return `${diffMonths}m ago`;
 }
 
-function toVaultEntry(id: string, payload: VaultEntryPayload): VaultEntry {
+function toVaultEntry(
+  id: string,
+  payload: VaultEntryPayload,
+  updatedAt: number,
+): VaultEntry {
   return {
     id,
     title: payload.title,
@@ -68,7 +73,7 @@ function toVaultEntry(id: string, payload: VaultEntryPayload): VaultEntry {
     url: payload.url,
     category: payload.category,
     strength: scorePassword(payload.password),
-    lastModified: formatRelativeTime(payload.createdAt),
+    lastModified: formatRelativeTime(updatedAt),
     initials: getInitials(payload.title),
     color: COLOR_PALETTE[djb2Hash(payload.title) % COLOR_PALETTE.length],
   };
@@ -102,23 +107,26 @@ export async function verifyAndGetCanary(key: CryptoKey): Promise<boolean> {
 
 export async function loadEntries(key: CryptoKey): Promise<VaultEntry[]> {
   const raw = await getAllEntries();
+  // Exclude tombstoned entries — they are kept in IDB until confirmed synced
+  const alive = raw.filter((e) => e.deletedAt === null);
   const entries: VaultEntry[] = [];
 
-  for (const item of raw) {
+  for (const item of alive) {
     try {
       const payload = await decrypt<VaultEntryPayload>(key, {
         iv: item.iv,
         data: item.data,
       });
-      entries.push(toVaultEntry(item.id, payload));
+      entries.push(toVaultEntry(item.id, payload, item.updatedAt));
     } catch {
       // Skip corrupted or unreadable entries
     }
   }
 
+  // Sort newest-modified first
   return entries.sort((a, b) => {
-    const ra = raw.find((r) => r.id === a.id)!.createdAt;
-    const rb = raw.find((r) => r.id === b.id)!.createdAt;
+    const ra = alive.find((r) => r.id === a.id)!.updatedAt;
+    const rb = alive.find((r) => r.id === b.id)!.updatedAt;
     return rb - ra;
   });
 }
@@ -127,15 +135,41 @@ export async function addEntry(
   key: CryptoKey,
   payload: Omit<VaultEntryPayload, "createdAt">,
 ): Promise<VaultEntry> {
-  const createdAt = Date.now();
-  const fullPayload: VaultEntryPayload = { ...payload, createdAt };
+  const now = Date.now();
+  const fullPayload: VaultEntryPayload = { ...payload, createdAt: now };
   const blob = await encrypt(key, fullPayload);
   const id = crypto.randomUUID();
 
-  await putEntry({ id, iv: blob.iv, data: blob.data, createdAt });
-  return toVaultEntry(id, fullPayload);
+  await putEntry({
+    id,
+    iv: blob.iv,
+    data: blob.data,
+    createdAt: now,
+    updatedAt: now,
+    deletedAt: null,
+    version: 0,
+    synced: false,
+  });
+
+  return toVaultEntry(id, fullPayload, now);
 }
 
 export async function removeEntry(id: string): Promise<void> {
+  const existing = await getEntry(id);
+  if (!existing) return;
+
+  const now = Date.now();
+  // Soft-delete: set tombstone so the deletion propagates via sync
+  await putEntry({
+    ...existing,
+    deletedAt: now,
+    updatedAt: now,
+    version: existing.version + 1,
+    synced: false,
+  });
+}
+
+// Hard-delete an entry from IDB — used only after a tombstone has been synced
+export async function purgeEntry(id: string): Promise<void> {
   await deleteEntry(id);
 }
