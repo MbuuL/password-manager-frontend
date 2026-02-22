@@ -1,11 +1,15 @@
 const DB_NAME = "arcanum-vault";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export interface RawEncryptedEntry {
   id: string;
   iv: string;
   data: string;
   createdAt: number;
+  updatedAt: number;        // Unix ms; mirrors createdAt on first write
+  deletedAt: number | null; // Unix ms tombstone; null = alive
+  version: number;          // Lamport clock; incremented on every local write
+  synced: boolean;          // false = dirty, not yet confirmed by the server
 }
 
 let _db: IDBDatabase | null = null;
@@ -18,11 +22,37 @@ export function openDB(): Promise<IDBDatabase> {
 
     request.onupgradeneeded = (event) => {
       const db = (event.target as IDBOpenDBRequest).result;
-      if (!db.objectStoreNames.contains("meta")) {
-        db.createObjectStore("meta", { keyPath: "key" });
+      const oldVersion = event.oldVersion;
+
+      // v1 → create stores (also runs on fresh installs)
+      if (oldVersion < 1) {
+        if (!db.objectStoreNames.contains("meta")) {
+          db.createObjectStore("meta", { keyPath: "key" });
+        }
+        if (!db.objectStoreNames.contains("entries")) {
+          db.createObjectStore("entries", { keyPath: "id" });
+        }
       }
-      if (!db.objectStoreNames.contains("entries")) {
-        db.createObjectStore("entries", { keyPath: "id" });
+
+      // v1 → v2: backfill new CRDT fields on existing entries
+      if (oldVersion >= 1 && oldVersion < 2) {
+        const tx = (event.target as IDBOpenDBRequest).transaction!;
+        const store = tx.objectStore("entries");
+        const cursorReq = store.openCursor();
+        cursorReq.onsuccess = (e) => {
+          const cursor = (e.target as IDBRequest<IDBCursorWithValue>).result;
+          if (cursor) {
+            const entry = cursor.value as RawEncryptedEntry;
+            cursor.update({
+              ...entry,
+              updatedAt: entry.updatedAt ?? entry.createdAt,
+              deletedAt: entry.deletedAt ?? null,
+              version: entry.version ?? 0,
+              synced: entry.synced ?? false,
+            });
+            cursor.continue();
+          }
+        };
       }
     };
 
@@ -69,6 +99,17 @@ export async function getAllEntries(): Promise<RawEncryptedEntry[]> {
     const store = tx.objectStore("entries");
     const request = store.getAll();
     request.onsuccess = () => resolve(request.result as RawEncryptedEntry[]);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function getEntry(id: string): Promise<RawEncryptedEntry | undefined> {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("entries", "readonly");
+    const store = tx.objectStore("entries");
+    const request = store.get(id);
+    request.onsuccess = () => resolve(request.result as RawEncryptedEntry | undefined);
     request.onerror = () => reject(request.error);
   });
 }
