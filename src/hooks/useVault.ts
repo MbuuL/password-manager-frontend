@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadEntries, addEntry, removeEntry } from "@/lib/vault";
+import { useSync } from "./useSync";
 
 type NewEntryPayload = {
   title: string;
@@ -11,6 +12,7 @@ type NewEntryPayload = {
 
 export function useVault(key: CryptoKey | null, resetTimer: () => void) {
   const queryClient = useQueryClient();
+  const { syncVault } = useSync();
 
   const { data: entries = [], isLoading } = useQuery({
     queryKey: ["vault-entries"],
@@ -23,6 +25,7 @@ export function useVault(key: CryptoKey | null, resetTimer: () => void) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vault-entries"] });
       resetTimer();
+      syncVault(); // fire-and-forget; sync failure never blocks the local vault
     },
   });
 
@@ -31,6 +34,7 @@ export function useVault(key: CryptoKey | null, resetTimer: () => void) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["vault-entries"] });
       resetTimer();
+      syncVault(); // fire-and-forget
     },
   });
 
