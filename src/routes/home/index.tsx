@@ -12,6 +12,7 @@ import ClipboardIcon from "@/assets/ClipboardIcon";
 import KeyIcon from "@/assets/KeyIcon";
 import ExternalLinkIcon from "@/assets/ExternalLinkIcon";
 import PlusIcon from "@/assets/PlusIcon";
+import DownloadIcon from "@/assets/DownloadIcon";
 import MasterPasswordModal from "@/components/vault/MasterPasswordModal";
 import AddEntryModal from "@/components/vault/AddEntryModal";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/hooks/useMasterPassword";
 import { useVault } from "@/hooks/useVault";
 import { useMe } from "@/hooks/useAuth";
+import { useInstallPrompt } from "@/hooks/useInstallPrompt";
 
 export const Route = createFileRoute("/home/")({
   component: VaultDashboard,
@@ -150,6 +152,7 @@ function VaultSidebar({
       : entries.filter((e) => e.category === cat).length;
 
   const avatarInitial = username ? username[0].toUpperCase() : "?";
+  const { canInstall, install } = useInstallPrompt();
 
   return (
     <aside className="vault-sidebar">
@@ -179,6 +182,13 @@ function VaultSidebar({
           );
         })}
       </nav>
+
+      {canInstall && (
+        <button className="vault-install-btn" onClick={install}>
+          <DownloadIcon className="vault-install-btn-icon" />
+          Install App
+        </button>
+      )}
 
       <div className="vault-sidebar-footer">
         <div className="vault-user-avatar">{avatarInitial}</div>

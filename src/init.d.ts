@@ -22,6 +22,12 @@ interface VaultEntry {
   color: string;
 }
 
+// The beforeinstallprompt event is not yet in the standard lib.dom.d.ts typings.
+interface BeforeInstallPromptEvent extends Event {
+  prompt(): Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 // Shape exchanged with POST /api/v1/vault/sync — mirrors the server's vaultEntries columns.
 // The payload inside encryptedData is end-to-end encrypted; the server never reads it.
 interface SyncEntry {
