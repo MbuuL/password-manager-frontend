@@ -21,3 +21,15 @@ interface VaultEntry {
   initials: string;
   color: string;
 }
+
+// Shape exchanged with POST /api/v1/vault/sync — mirrors the server's vaultEntries columns.
+// The payload inside encryptedData is end-to-end encrypted; the server never reads it.
+interface SyncEntry {
+  id: string;
+  iv: string;
+  encryptedData: string;
+  version: number;
+  createdAt: number; // Unix ms
+  updatedAt: number; // Unix ms
+  deletedAt: number | null; // Unix ms tombstone; null = alive
+}
